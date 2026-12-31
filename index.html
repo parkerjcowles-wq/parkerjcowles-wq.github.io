@@ -1,386 +1,64 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Parker Cowles — Build Log</title>
-<meta name="description" content="Live builds by Parker Cowles: Forefront (prospect intelligence) and TideStock (demand forecasting).">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://parkerjcowles-wq.github.io/">
-<meta property="og:title" content="Parker Cowles — Build Log">
-<meta property="og:description" content="Two live tools, built solo end to end. Forefront researches a company before a sales call. TideStock forecasts demand for a small retailer.">
-<meta property="og:image" content="https://parkerjcowles-wq.github.io/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Parker Cowles — Build Log">
-<meta name="twitter:description" content="Two live tools, built solo end to end. Forefront researches a company before a sales call. TideStock forecasts demand for a small retailer.">
-<meta name="twitter:image" content="https://parkerjcowles-wq.github.io/og-image.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,440;0,9..144,600;1,9..144,400;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --paper:#f5f1e8;
-    --paper-2:#efe9db;
-    --ink:#1c1a17;
-    --ink-soft:#4a453d;
-    --navy:#1f3b4d;
-    --rust:#b5482d;
-    --rule:#d9d2c0;
-    --green:#4b6d4f;
-  }
-  *{box-sizing:border-box;}
-  html{-webkit-text-size-adjust:100%;}
-  body{
-    margin:0;
-    background:var(--paper);
-    color:var(--ink);
-    font-family:'Fraunces',Georgia,serif;
-    font-optical-sizing:auto;
-    line-height:1.5;
-    position:relative;
-  }
-  /* paper grain */
-  body::before{
-    content:"";
-    position:fixed;
-    inset:0;
-    pointer-events:none;
-    opacity:.045;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    mix-blend-mode:multiply;
-    z-index:1;
-  }
-  .wrap{
-    max-width:760px;
-    margin:0 auto;
-    padding:64px 28px 90px;
-    position:relative;
-    z-index:2;
-  }
-  .mono{
-    font-family:'IBM Plex Mono',ui-monospace,monospace;
-    letter-spacing:.06em;
-  }
-  /* header */
-  header{
-    border-bottom:1.5px solid var(--ink);
-    padding-bottom:22px;
-    margin-bottom:46px;
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-end;
-    gap:20px;
-    flex-wrap:wrap;
-  }
-  .role-tag{
-    display:inline-block;
-    font-family:'IBM Plex Mono',monospace;
-    font-size:10.5px;
-    letter-spacing:.14em;
-    text-transform:uppercase;
-    color:var(--rust);
-    margin-bottom:10px;
-  }
-  h1{
-    font-size:clamp(34px,6vw,52px);
-    font-weight:600;
-    margin:0;
-    line-height:1.02;
-    letter-spacing:-.01em;
-  }
-  h1 em{
-    font-style:normal;
-    font-weight:600;
-    color:var(--navy);
-  }
-  .header-right{
-    text-align:right;
-    font-family:'IBM Plex Mono',monospace;
-    font-size:12px;
-    color:var(--ink-soft);
-    line-height:1.7;
-  }
-  .header-right a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule);}
-  .header-right a:hover{border-color:var(--rust);color:var(--rust);}
-  .intro{
-    max-width:56ch;
-    font-size:16.5px;
-    color:var(--ink-soft);
-    margin-bottom:58px;
-  }
-  .intro strong{color:var(--ink);font-weight:600;}
-  /* section label */
-  .section-label{
-    font-family:'IBM Plex Mono',monospace;
-    font-size:11px;
-    letter-spacing:.16em;
-    text-transform:uppercase;
-    color:var(--ink-soft);
-    display:flex;
-    align-items:center;
-    gap:10px;
-    margin-bottom:26px;
-  }
-  .section-label::after{
-    content:"";
-    flex:1;
-    height:1px;
-    background:var(--rule);
-  }
-  /* exhibit cards */
-  .exhibit{
-    position:relative;
-    padding:34px 0 34px 0;
-    border-top:1px solid var(--rule);
-  }
-  .exhibit:last-of-type{border-bottom:1px solid var(--rule);}
-  .exhibit-top{
-    display:flex;
-    justify-content:space-between;
-    align-items:baseline;
-    gap:16px;
-    flex-wrap:wrap;
-    margin-bottom:6px;
-  }
-  .exhibit-num{
-    font-family:'IBM Plex Mono',monospace;
-    font-size:12px;
-    color:var(--rule);
-    -webkit-text-stroke:1px var(--ink-soft);
-    color:transparent;
-    font-weight:600;
-    letter-spacing:.05em;
-  }
-  .exhibit-title{
-    font-size:clamp(24px,3.6vw,30px);
-    font-weight:600;
-    margin:2px 0 4px;
-    letter-spacing:-.01em;
-  }
-  .exhibit-tag{
-    font-family:'IBM Plex Mono',monospace;
-    font-size:10px;
-    letter-spacing:.1em;
-    text-transform:uppercase;
-    padding:4px 9px;
-    border:1px solid var(--green);
-    color:var(--green);
-    border-radius:2px;
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-    white-space:nowrap;
-  }
-  .exhibit-tag .dot{
-    width:6px;height:6px;border-radius:50%;
-    background:var(--green);
-    animation:pulse 2.2s ease-in-out infinite;
-  }
-  @keyframes pulse{
-    0%,100%{opacity:1;transform:scale(1);}
-    50%{opacity:.4;transform:scale(.75);}
-  }
-  .exhibit-tagline{
-    font-style:italic;
-    font-size:17px;
-    color:var(--navy);
-    margin:0 0 14px;
-    font-weight:400;
-  }
-  .exhibit-desc{
-    font-family:Georgia,'Fraunces',serif;
-    font-size:15px;
-    color:var(--ink-soft);
-    max-width:58ch;
-    margin:0 0 18px;
-  }
-  .stats{
-    display:flex;
-    gap:36px;
-    margin:0 0 22px;
-    padding:16px 0;
-    border-top:1px solid var(--rule);
-    border-bottom:1px solid var(--rule);
-  }
-  .stat-num{
-    font-size:30px;
-    font-weight:600;
-    color:var(--navy);
-    line-height:1;
-    letter-spacing:-.01em;
-  }
-  .stat-label{
-    font-family:'IBM Plex Mono',monospace;
-    font-size:10.5px;
-    letter-spacing:.03em;
-    color:var(--ink-soft);
-    margin-top:6px;
-    max-width:22ch;
-    line-height:1.35;
-  }
-  .stack{
-    display:flex;
-    flex-wrap:wrap;
-    gap:7px;
-    margin-bottom:20px;
-  }
-  .stack span{
-    font-family:'IBM Plex Mono',monospace;
-    font-size:10.5px;
-    color:var(--ink-soft);
-    background:var(--paper-2);
-    border:1px solid var(--rule);
-    padding:3px 8px;
-    border-radius:2px;
-  }
-  .exhibit-links{
-    display:flex;
-    gap:22px;
-    align-items:center;
-  }
-  .btn{
-    font-family:'IBM Plex Mono',monospace;
-    font-size:12.5px;
-    letter-spacing:.03em;
-    text-decoration:none;
-    color:var(--paper);
-    background:var(--ink);
-    padding:9px 16px;
-    border-radius:2px;
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-    transition:background .15s ease, transform .15s ease;
-  }
-  .btn:hover{background:var(--rust);transform:translateY(-1px);}
-  .btn-ghost{
-    font-family:'IBM Plex Mono',monospace;
-    font-size:12.5px;
-    color:var(--ink-soft);
-    text-decoration:none;
-    border-bottom:1px solid var(--rule);
-    padding-bottom:1px;
-  }
-  .btn-ghost:hover{color:var(--rust);border-color:var(--rust);}
-  /* footer */
-  footer{
-    margin-top:64px;
-    padding-top:22px;
-    border-top:1.5px solid var(--ink);
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    flex-wrap:wrap;
-    gap:14px;
-    font-family:'IBM Plex Mono',monospace;
-    font-size:11.5px;
-    color:var(--ink-soft);
-  }
-  footer a{color:var(--ink-soft);text-decoration:none;}
-  footer a:hover{color:var(--rust);}
-  .footer-links{display:flex;gap:18px;}
-  @media (max-width:600px){
-    header{flex-direction:column;align-items:flex-start;}
-    .header-right{text-align:left;}
-    .exhibit-top{flex-direction:column;align-items:flex-start;gap:8px;}
-    .exhibit-links{flex-wrap:wrap;}
-  }
-</style>
-</head>
-<body>
-<div class="wrap">
-
-  <header>
-    <div>
-      <span class="role-tag">Build Log &middot; 2026</span>
-      <h1>Parker <em>Cowles</em></h1>
-    </div>
-    <div class="header-right">
-      Virginia Tech &middot; Ops &amp; Supply Chain<br>
-      <a href="mailto:parkerc24@vt.edu">parkerc24@vt.edu</a><br>
-      <a href="https://www.linkedin.com/in/parker-cowles" target="_blank" rel="noopener">linkedin.com/in/parker-cowles</a>
-    </div>
-  </header>
-
-  <p class="intro">
-    Two live tools, built solo end to end &mdash; from data model to deploy. <strong>Forefront</strong> researches a company before a sales call. <strong>TideStock</strong> forecasts demand for a small retailer. Same instinct behind both: turn scattered signals into a decision someone can act on.
-  </p>
-
-  <div class="section-label">Live Builds</div>
-
-  <div class="exhibit">
-    <div class="exhibit-top">
-      <span class="exhibit-num mono">01</span>
-      <span class="exhibit-tag"><span class="dot"></span>Live</span>
-    </div>
-    <h2 class="exhibit-title">Forefront &mdash; Prospect Intelligence</h2>
-    <p class="exhibit-tagline">Walk into every call already briefed.</p>
-    <p class="exhibit-desc">
-      Name any company and a sales focus, and Forefront researches the live web and writes the one-page account brief a rep would prep before a discovery call: financial trajectory, a four-quadrant SWOT ranked to a single verdict, sourced decision-maker names, a SPIN discovery arc with a stated walk-away disqualifier, and a Python-computed deal quote when a product is named. Sources that turn out to describe a different company with a similar name are thrown out before they reach the brief.
-    </p>
-    <div class="stats">
-      <div>
-        <div class="stat-num mono">07</div>
-        <div class="stat-label">Structured sections per brief &mdash; snapshot to sources</div>
-      </div>
-      <div>
-        <div class="stat-num mono">05</div>
-        <div class="stat-label">Source credibility tiers &mdash; the weakest are flagged, not hidden</div>
-      </div>
-      <div>
-        <div class="stat-num mono">0</div>
-        <div class="stat-label">Invented decision-makers &mdash; every link is a real LinkedIn search</div>
-      </div>
-    </div>
-    <div class="stack">
-      <span>Python</span><span>FastAPI</span><span>Exa Search</span><span>Groq / GPT-OSS 120B</span><span>DOMPurify</span>
-    </div>
-    <div class="exhibit-links">
-      <a class="btn" href="https://forefront-3fgg.onrender.com" target="_blank" rel="noopener">Open live app &rarr;</a>
-      <a class="btn-ghost" href="https://github.com/parkerjcowles-wq/forefront" target="_blank" rel="noopener">Source</a>
-    </div>
-  </div>
-
-  <div class="exhibit">
-    <div class="exhibit-top">
-      <span class="exhibit-num mono">02</span>
-      <span class="exhibit-tag"><span class="dot"></span>Live</span>
-    </div>
-    <h2 class="exhibit-title">TideStock &mdash; Demand Intelligence</h2>
-    <p class="exhibit-tagline">Tide, weather, and season &mdash; turned into next week's order.</p>
-    <p class="exhibit-desc">
-      Built for a small bait shop: ABC classification, WAPE-scored forecast accuracy, and a one-click draft PO builder on EOQ / newsvendor math. Live NOAA, tide, and web data feed a running reorder brief.
-    </p>
-    <div class="stats">
-      <div>
-        <div class="stat-num mono">23.5%</div>
-        <div class="stat-label">WAPE forecast error across 25 tracked SKUs</div>
-      </div>
-      <div>
-        <div class="stat-num mono">07</div>
-        <div class="stat-label">Inventory categories under live ABC classification</div>
-      </div>
-    </div>
-    <div class="stack">
-      <span>Python</span><span>FastAPI</span><span>NOAA API</span><span>Groq / GPT-OSS 120B</span><span>ECharts</span>
-    </div>
-    <div class="exhibit-links">
-      <a class="btn" href="https://tidestock.onrender.com" target="_blank" rel="noopener">Open live app &rarr;</a>
-      <a class="btn-ghost" href="https://github.com/parkerjcowles-wq/tidestock-app" target="_blank" rel="noopener">Source</a>
-    </div>
-  </div>
-
-  <footer>
-    <span>Free-tier hosting &mdash; a sleeping app can take up to ~90s to wake on first load.</span>
-    <div class="footer-links">
-      <a href="https://github.com/parkerjcowles-wq" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://www.linkedin.com/in/parker-cowles" target="_blank" rel="noopener">LinkedIn</a>
-      <a href="mailto:parkerc24@vt.edu">Email</a>
-    </div>
-  </footer>
-
-</div>
-</body>
-</html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parker Cowles</title>
+<meta name="description" content="Parker Cowles managed inventory at a bait shop for four summers, then built software that does it.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://parkerjcowles-wq.github.io/"><meta property="og:title" content="Parker Cowles"><meta property="og:description" content="I managed inventory at a bait shop for four summers. Then I built software that does it.">
+<meta property="og:image" content="https://parkerjcowles-wq.github.io/og-harbor.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A drawing of Parker Cowles fishing from a skiff near a bait shop at sunset">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#8fd0cf"><link rel="canonical" href="https://parkerjcowles-wq.github.io/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='14.5' y='1' width='3' height='8' fill='%2312404a'/%3E%3Cpath d='M5 18a11 11 0 0 1 22 0z' fill='%23e2573f'/%3E%3Cpath d='M5 18a11 11 0 0 0 22 0z' fill='%23fff8ea' stroke='%2312404a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400..700&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font:400 21px/1.5 "Josefin Sans",sans-serif;color:#fff8ea;background:#08262d}
+a{color:inherit}a:focus-visible{outline:3px solid #ffd987;outline-offset:4px;border-radius:6px}
+.top{position:relative;height:100svh;min-height:640px;overflow:hidden;color:#12404a;background:#14535f}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+nav{position:absolute;z-index:2;right:44px;top:40px;display:flex;gap:28px;font-size:21px;font-weight:600}nav a{text-decoration:none;padding:6px 0}nav a:hover{text-decoration:underline;text-underline-offset:6px}
+.t{position:absolute;left:0;right:0;top:9%;text-align:center}h1{font-size:clamp(46px,7vw,108px);font-weight:600;letter-spacing:-.02em;line-height:1}.t p{font-size:clamp(20px,1.8vw,27px);line-height:1.35;margin-top:10px}
+.go{position:absolute;background:#fff8ea;border-radius:12px;padding:16px 20px 12px;font-size:19px;line-height:1.3;width:282px;text-decoration:none;transition:transform .2s}.go:hover{transform:translateY(-4px)}.go b{display:flex;justify-content:space-between;font-size:25px}.go b svg{width:22px;height:22px;margin-top:3px}
+.f{left:4%;bottom:6%}.d{right:4%;bottom:6%}
+.sea{position:relative;background:linear-gradient(#14535f,#0d3d47 45%,#08262d)}
+.sea:before{content:"";position:absolute;left:50%;top:0;bottom:330px;width:2px;margin-left:-1px;background:#fff8ea}
+.p,.jobs,.end{position:relative;max-width:1240px;margin:0 auto;padding:0 44px}
+.p{display:grid;grid-template-columns:1fr 1fr;gap:112px;align-items:center;padding-top:130px;padding-bottom:40px}
+h2{font-size:clamp(38px,4.4vw,64px);font-weight:600;letter-spacing:-.02em;line-height:1.05}
+p{text-wrap:pretty}.p p{margin-top:16px;max-width:27em}.links{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;margin-top:26px}
+.btn{background:#c9402a;color:#fff8ea;text-decoration:none;font-weight:700;font-size:22px;line-height:1;padding:19px 26px 14px;border-radius:12px}.btn:hover{background:#b03520}
+.p .slow{font-size:18px;margin-top:18px;color:#c9dcd6}.txt{font-weight:600;text-underline-offset:6px}.shot{display:block;border-radius:12px;overflow:hidden;background:#f5f1e8}.shot img{display:block;width:100%;height:auto}
+.jobs{padding-top:170px;list-style:none}.jobs li{position:relative;width:50%;padding-right:104px;text-align:right;margin-bottom:56px}.jobs li:nth-child(even){margin-left:50%;padding:0 0 0 104px;text-align:left}
+.jobs b{display:block;font-size:32px;line-height:1.15;font-weight:600}.jobs li:before{content:"";position:absolute;right:0;top:18px;width:30px;height:2px;background:#fff8ea}.jobs li:nth-child(even):before{right:auto;left:0}
+.lure{position:absolute;right:26px;top:7px;width:58px}.jobs li:nth-child(even) .lure{right:auto;left:26px;transform:scaleX(-1)}
+.end{display:grid;grid-template-columns:1fr 1fr;gap:112px;align-items:center;padding-top:110px;padding-bottom:180px;min-height:560px}
+.fish{width:100%;max-width:480px;justify-self:start;order:2;margin-left:-60px}.end h2 a{text-decoration-thickness:4px;text-underline-offset:10px}.end p{margin-top:18px}
+.hook{position:absolute;left:50%;bottom:290px;width:34px;margin-left:-11px}
+.bed{position:absolute;left:0;right:0;bottom:0;width:100%;height:120px;display:block}
+.boat{animation:rock 5s ease-in-out infinite;transform-origin:118px 60px}@keyframes rock{50%{transform:translateY(5px) rotate(-1.2deg)}}
+@media(prefers-reduced-motion:reduce){.boat{animation:none}html{scroll-behavior:auto}.go{transition:none}}
+@media(max-width:1240px){.go{width:240px;font-size:18px}.f,.d{bottom:2.5%}}
+@media(max-width:1100px){.t{top:max(9%,92px)}}
+@media(max-width:860px){body{font-size:20px}.top{--h:max(86svh,600px);height:var(--h);min-height:0}.scene{width:calc(var(--h)*1.778);left:max(calc(50vw - var(--h)*1.46),calc(100vw - var(--h)*1.778));right:auto}.t br{display:none}nav{top:16px;left:0;right:0;justify-content:center;font-size:19px}.t{top:66px;padding:0 24px}.go{left:20px;right:20px;width:auto;padding:12px 18px 9px;font-size:18px}.f{bottom:20px}.d{bottom:110px}
+.p,.end{grid-template-columns:1fr;gap:30px}.p,.jobs,.end{padding-left:52px;padding-right:20px}.p{padding-top:76px;padding-bottom:0}.p .shot{order:2}.sea:before{left:26px;bottom:250px}
+.jobs{padding-top:90px}.jobs li,.jobs li:nth-child(even){width:auto;margin:0 0 38px;padding:34px 0 0;text-align:left}.jobs li:before,.jobs li:nth-child(even):before{left:-26px;right:auto;top:12px;width:24px}.lure,.jobs li:nth-child(even) .lure{left:-4px;right:auto;top:1px;transform:scaleX(-1)}.jobs b{font-size:28px}
+.end{padding-top:60px;padding-bottom:150px;min-height:0}.fish{order:0;margin:0;max-width:300px}.hook{left:26px;bottom:200px}.bed{height:70px}}
+@media(max-width:860px) and (max-height:720px){.go span{display:none}.go{padding:13px 18px 7px}.d{bottom:84px}}</style></head><body>
+<header class="top"><svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0cf"/><stop offset=".62" stop-color="#fbe3ae"/><stop offset="1" stop-color="#ffc98a"/></linearGradient><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3b98a"/><stop offset=".22" stop-color="#5fb0ad"/><stop offset="1" stop-color="#14535f"/></linearGradient></defs><rect width="1600" height="560" fill="url(#s)"/><circle cx="820" cy="470" r="112" fill="#fff6dc"/><path d="M0 500 Q160 430 330 478 T640 540 Q700 552 760 562 L0 562Z" fill="#7fb7ae"/><path d="M980 562 L1010 520 Q1180 452 1330 474 T1600 420 L1600 562Z" fill="#6aa8a3"/><path d="M0 535 Q120 492 260 520 T500 550 L560 562 0 562Z" fill="#3f8486"/><rect y="558" width="1600" height="342" fill="url(#w)"/><rect x="742" y="568" width="134" height="3.0" rx="4" fill="#fff1cf" opacity="0.85"/><rect x="735" y="573" width="147" height="3.5" rx="4" fill="#fff1cf" opacity="0.80"/><rect x="760" y="581" width="112" height="4.1" rx="4" fill="#fff1cf" opacity="0.76"/><rect x="740" y="591" width="190" height="4.7" rx="4" fill="#fff1cf" opacity="0.71"/><rect x="719" y="604" width="172" height="5.2" rx="4" fill="#fff1cf" opacity="0.67"/><rect x="732" y="619" width="147" height="5.8" rx="4" fill="#fff1cf" opacity="0.62"/><rect x="736" y="637" width="112" height="6.3" rx="4" fill="#fff1cf" opacity="0.58"/><rect x="796" y="657" width="113" height="6.9" rx="4" fill="#fff1cf" opacity="0.53"/><rect x="765" y="680" width="162" height="7.4" rx="4" fill="#fff1cf" opacity="0.49"/><rect x="714" y="705" width="156" height="8.0" rx="4" fill="#fff1cf" opacity="0.45"/><rect x="776" y="733" width="113" height="8.5" rx="4" fill="#fff1cf" opacity="0.40"/><rect x="786" y="763" width="143" height="9.1" rx="4" fill="#fff1cf" opacity="0.35"/><rect x="698" y="796" width="150" height="9.6" rx="4" fill="#fff1cf" opacity="0.31"/><rect x="777" y="831" width="126" height="10.2" rx="4" fill="#fff1cf" opacity="0.27"/><rect x="722" y="869" width="116" height="10.7" rx="4" fill="#fff1cf" opacity="0.22"/><rect x="143" y="737" width="120" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="876" y="851" width="75" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="916" y="864" width="136" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="813" y="846" width="86" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="690" y="774" width="56" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="1300" y="688" width="40" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="1002" y="613" width="53" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="754" y="755" width="70" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="313" y="889" width="90" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="1012" y="659" width="56" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="1195" y="703" width="64" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="1447" y="762" width="49" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="366" y="618" width="89" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="380" y="778" width="71" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="734" y="651" width="38" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="1433" y="802" width="133" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="1536" y="813" width="45" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="1546" y="684" width="99" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="1509" y="719" width="91" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="469" y="837" width="63" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="218" y="729" width="71" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="530" y="879" width="47" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="271" y="613" width="89" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="465" y="705" width="45" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="678" y="885" width="68" height="3" rx="2" fill="#bfe6de" opacity=".28"/><rect x="88" y="617" width="45" height="3" rx="2" fill="#bfe6de" opacity=".28"/><path transform="translate(380 300) scale(1)" d="M0 0 Q14 -14 26 0 Q38 -14 52 0" stroke="#12404a" stroke-width="4" fill="none" stroke-linecap="round"/><path transform="translate(1050 372) scale(0.8)" d="M0 0 Q14 -14 26 0 Q38 -14 52 0" stroke="#12404a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M170 562 Q180 520 214 516 Q240 500 270 508 Q306 504 322 526 Q352 534 366 562Z" fill="#12404a"/><path d="M170 562 Q180 520 214 516 Q226 520 222 540 L236 562Z" fill="#1d5a64"/><g><path d="M232 520 L244 330 L286 330 L298 520Z" fill="#fff8ea"/><path d="M265 330 L286 330 L298 520 L265 520Z" fill="#e6d9c0"/><path d="M238.500 430 L241.500 382 L288.500 382 L291.500 430Z" fill="#e2573f"/><path d="M265 382 L288.500 382 L291.500 430 L265 430Z" fill="#b93f2d"/><rect x="236" y="322" width="58" height="9" fill="#12404a"/><rect x="249" y="292" width="32" height="30" fill="#ffe9a6"/><path d="M243 292 L265 268 L287 292Z" fill="#12404a"/></g><rect x="1040" y="640" width="15" height="262" fill="#0f3c46"/><rect x="1049" y="640" width="6" height="262" fill="#0a2d35"/><rect x="1118" y="640" width="15" height="262" fill="#0f3c46"/><rect x="1127" y="640" width="6" height="262" fill="#0a2d35"/><rect x="1196" y="640" width="15" height="262" fill="#0f3c46"/><rect x="1205" y="640" width="6" height="262" fill="#0a2d35"/><rect x="1274" y="640" width="15" height="262" fill="#0f3c46"/><rect x="1283" y="640" width="6" height="262" fill="#0a2d35"/><rect x="1352" y="640" width="15" height="262" fill="#0f3c46"/><rect x="1361" y="640" width="6" height="262" fill="#0a2d35"/><rect x="1430" y="640" width="15" height="262" fill="#0f3c46"/><rect x="1439" y="640" width="6" height="262" fill="#0a2d35"/><rect x="1508" y="640" width="15" height="262" fill="#0f3c46"/><rect x="1517" y="640" width="6" height="262" fill="#0a2d35"/><rect x="1586" y="640" width="15" height="262" fill="#0f3c46"/><rect x="1595" y="640" width="6" height="262" fill="#0a2d35"/><rect x="1010" y="622" width="590" height="22" fill="#c98a55"/><rect x="1010" y="638" width="590" height="8" fill="#8d5a36"/><rect x="1150" y="440" width="330" height="182" fill="#fdf3df"/><rect x="1400" y="440" width="80" height="182" fill="#e8d8bb"/><path d="M1122 446 L1186 342 L1444 342 L1508 446Z" fill="#e2573f"/><path d="M1400 446 L1392 342 L1444 342 L1508 446Z" fill="#b93f2d"/><rect x="1178" y="506" width="128" height="66" fill="#12404a"/><rect x="1184" y="512" width="116" height="54" fill="#ffd987"/><rect x="1170.0" y="484" width="20.600" height="24" fill="#2f8f93"/><rect x="1190.6" y="484" width="20.600" height="24" fill="#fff8ea"/><rect x="1211.2" y="484" width="20.600" height="24" fill="#2f8f93"/><rect x="1231.8" y="484" width="20.600" height="24" fill="#fff8ea"/><rect x="1252.4" y="484" width="20.600" height="24" fill="#2f8f93"/><rect x="1273.0" y="484" width="20.600" height="24" fill="#fff8ea"/><rect x="1293.6" y="484" width="20.600" height="24" fill="#2f8f93"/><rect x="1334" y="502" width="52" height="120" fill="#2f8f93"/><circle cx="1376" cy="566" r="4" fill="#ffd987"/><rect x="1206" y="384" width="216" height="46" rx="5" fill="#fff8ea"/><text x="1314" y="417" text-anchor="middle" font-family="Josefin Sans,sans-serif" font-weight="700" font-size="31" fill="#12404a">BAIT</text><g fill="#c98a55"><rect x="1082" y="586" width="42" height="36"/><rect x="1092" y="552" width="36" height="34" fill="#a86c40"/></g><path d="M1080 600h46M1090 568h40" stroke="#7a4c2c" stroke-width="3"/><g transform="translate(470 640)"><g class="boat"><path d="M0 44 Q100 58 236 40 L212 82 Q110 94 30 82Z" fill="#fff8ea"/><path d="M8 58 Q110 72 226 56 L212 82 Q110 94 30 82Z" fill="#e2573f"/><rect x="-14" y="34" width="22" height="34" rx="3" fill="#12404a"/><path d="M128 48 L124 4 Q136 -8 150 4 L152 48Z" fill="#12404a"/><circle cx="138" cy="-18" r="13" fill="#d99a6c"/><path d="M124 -21 A14 14 0 0 1 152 -21 L162 -19 L162 -16 L124 -16Z" fill="#e2573f"/><path d="M146 12 L176 4" stroke="#12404a" stroke-width="8" stroke-linecap="round"/><path d="M172 8 L262 -92" stroke="#12404a" stroke-width="3"/><path d="M262 -92 Q326 -30 330 90 L330 262" stroke="#fff8ea" stroke-width="2" fill="none"/><ellipse cx="116" cy="96" rx="130" ry="7" fill="#0f3c46" opacity=".3"/></g></g></svg>
+<nav><a href="#tidestock">Projects</a><a href="#jobs">Jobs</a><a href="mailto:parkerc24@vt.edu">Email me</a></nav>
+<div class="t"><h1>Parker Cowles</h1><p>I managed inventory at a bait shop for four summers. <br>Then I built software that does it.</p></div>
+<a class="go f" href="#forefront"><b>See Forefront<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v13M4 10l6 6 6-6" stroke="#c9402a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>Company research for sales calls.</span></a>
+<a class="go d" href="#tidestock"><b>See TideStock<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v13M4 10l6 6 6-6" stroke="#c9402a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>Tells a bait shop what to reorder.</span></a></header>
+<main class="sea">
+<section class="p" id="tidestock"><div><h2>TideStock</h2><p>It checks the tide, the weather and what's on the shelf, then tells a bait shop what to order.</p><p>The tides and weather are live. The shop and its stock are demo data, modeled on how a real bait shop runs.</p>
+<div class="links"><a class="btn" href="https://tidestock.onrender.com" target="_blank" rel="noopener">Open TideStock</a><a class="txt" href="https://github.com/parkerjcowles-wq/tidestock-app" target="_blank" rel="noopener">See the code</a></div><p class="slow">The first load can take up to 90 seconds.</p></div>
+<a class="shot" href="https://tidestock.onrender.com" target="_blank" rel="noopener"><img src="img/tidestock.jpg" width="1200" height="1204" loading="lazy" alt="TideStock's front page. Four products need ordering today, and the advice starts with bucktail jigs and bloodworms."></a></section>
+<section class="p" id="forefront"><a class="shot" href="https://forefront-3fgg.onrender.com" target="_blank" rel="noopener"><img src="img/forefront.jpg" width="1200" height="850" loading="lazy" alt="Part of a Forefront brief on Kinaxis. Facts carry a source number, and one line says no stock trend was found."></a>
+<div><h2>Forefront</h2><p>Type in a company. Forefront searches the web and writes the brief a salesperson would want before the call.</p><p>It shows where each fact came from. When it can't find something, it says so.</p>
+<div class="links"><a class="btn" href="https://forefront-3fgg.onrender.com" target="_blank" rel="noopener">Open Forefront</a><a class="txt" href="https://github.com/parkerjcowles-wq/forefront" target="_blank" rel="noopener">See the code</a></div><p class="slow">The first load can take up to 90 seconds.</p></div></section>
+<ol class="jobs" id="jobs">
+<li><svg class="lure" viewBox="0 0 60 24" aria-hidden="true"><path d="M2 12 Q18 0 40 4 Q52 8 56 12 Q52 16 40 20 Q18 24 2 12Z" fill="#e2573f"/><path d="M2 12 Q22 14 56 12 Q52 16 40 20 Q18 24 2 12Z" fill="#fff8ea"/><circle cx="46" cy="10" r="2.500" fill="#12404a"/></svg><b>Crossroads Bait and Tackle</b>Inventory and sales, 2021 to 2024. I cut bait waste 15% by forecasting demand from the weather and the season.</li>
+<li><svg class="lure" viewBox="0 0 60 24" aria-hidden="true"><path d="M2 12 Q18 0 40 4 Q52 8 56 12 Q52 16 40 20 Q18 24 2 12Z" fill="#e2573f"/><path d="M2 12 Q22 14 56 12 Q52 16 40 20 Q18 24 2 12Z" fill="#fff8ea"/><circle cx="46" cy="10" r="2.500" fill="#12404a"/></svg><b>Lindt &amp; Sprüngli</b>Supply chain planning intern, summer 2026. I taught more than 40 planners to document their work with Copilot.</li>
+<li><svg class="lure" viewBox="0 0 60 24" aria-hidden="true"><path d="M2 12 Q18 0 40 4 Q52 8 56 12 Q52 16 40 20 Q18 24 2 12Z" fill="#e2573f"/><path d="M2 12 Q22 14 56 12 Q52 16 40 20 Q18 24 2 12Z" fill="#fff8ea"/><circle cx="46" cy="10" r="2.500" fill="#12404a"/></svg><b>KPMG</b>Federal supply chain and operations intern, summer 2027.</li></ol>
+<section class="end" id="contact"><div><h2><a href="mailto:parkerc24@vt.edu">Email me</a></h2><p>parkerc24@vt.edu</p><p>I study operations and supply chain at Virginia Tech and graduate in May 2028.</p>
+<div class="links"><a class="txt" href="https://www.linkedin.com/in/parker-cowles" target="_blank" rel="noopener">LinkedIn</a><a class="txt" href="https://github.com/parkerjcowles-wq" target="_blank" rel="noopener">GitHub</a></div></div><svg class="fish" viewBox="0 0 520 210" role="img" aria-label="A striped bass"><path d="M396 104 Q440 84 506 40 Q484 104 510 172 Q440 128 396 112Z" fill="#8fb9b4"/><path d="M196 34 L228 2 Q262 18 268 40Z M292 44 L322 24 Q352 44 356 66Z" fill="#8fb9b4"/><path d="M282 158 L316 188 Q338 164 344 142Z M160 164 L178 194 Q204 180 210 168Z" fill="#8fb9b4"/><path d="M8 112 Q70 34 196 32 Q318 36 410 98 L410 118 Q318 168 196 170 Q72 172 8 112Z" fill="#dcebe2"/><path d="M8 112 Q70 34 196 32 Q318 36 410 98 L400 100 Q300 62 196 60 Q90 60 8 112Z" fill="#5f9a98"/><g stroke="#12404a" stroke-width="5" fill="none" stroke-linecap="round"><path d="M124 72 Q250 62 396 98"/><path d="M130 88 Q250 80 398 104"/><path d="M132 104 Q250 100 398 109"/><path d="M130 120 Q250 120 392 115"/><path d="M126 135 Q240 140 360 126"/></g><path d="M112 52 Q136 100 108 156" stroke="#5f9a98" stroke-width="5" fill="none"/><path d="M8 112 Q36 116 58 128" stroke="#12404a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="66" cy="92" r="10" fill="#ffd987"/><circle cx="66" cy="92" r="5" fill="#12404a"/></svg></section>
+<svg class="hook" viewBox="0 0 34 60" aria-hidden="true"><path d="M11 0 L11 38 Q11 56 23 54 Q32 50 29 38 L23 44" stroke="#fff8ea" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg class="bed" viewBox="0 0 1600 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 Q260 10 560 44 T1120 40 Q1380 20 1600 58 L1600 120 L0 120Z" fill="#c98a55" opacity=".55"/><path d="M0 92 Q340 52 760 84 T1600 78 L1600 120 L0 120Z" fill="#c98a55"/></svg>
+</main></body></html>
